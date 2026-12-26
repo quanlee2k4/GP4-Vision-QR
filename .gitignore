@@ -1,8 +1,13 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
+
+# Cấu hình riêng trên máy chạy GP4
 .env
 .env.*
 *.local
 *.local.cmd
+
+# Ảnh lưu từ camera
 captures/
