@@ -1,8 +1,6 @@
-"""GP4 Vision. Đọc kết quả và ảnh từ camera Omron qua mạng nội bộ."""
+"""GP4 Vision. Hãy đọc ba hàm đầu trước khi xem phần máy chủ."""
 import base64
 import http.client
-from ipaddress import IPv4Address
-import os
 import json
 import socket
 import threading
@@ -11,9 +9,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-# Cấu hình bên ngoài mã nguồn để có thể dùng chung bản demo.
-dia_chi = os.getenv("GP4_CAMERA_IP", "").strip()
-IP_CAMERA = str(IPv4Address(dia_chi)) if dia_chi else ""
+IP_CAMERA = "192.168.1.36"
 CONG_CAMERA = 10001
 CONG_NGHE = 10002  # Chỉ nhận dữ liệu, không phát lệnh
 LENH_CHUP = b"< >"  # Ba byte 3C 20 3E. Ở giữa là một dấu cách.
@@ -24,7 +20,7 @@ DIA_CHI_WEB = f"{IP_WEB}:{CONG_WEB}"
 
 
 def chup():
-    """Điều phối một lần chụp và đọc mã."""
+    """1. Điều phối một lượt. Chỉ doc_ma() mới gửi lệnh chụp."""
     anh_cu = lay_anh()
     try:
         ma, thong_bao = doc_ma()
@@ -56,7 +52,7 @@ def ket_qua_anh(anh_cu, ma, thong_bao):
 
 
 def doc_ma():
-    """Nhận kết quả camera đã giải mã qua TCP."""
+    """2. Gửi lệnh qua TCP. Chính Omron đọc mã trên khuôn."""
     with socket.create_connection((IP_CAMERA, CONG_CAMERA), timeout=1.5) as camera:
         camera.sendall(LENH_CHUP)
         return nhan_ma(camera)
@@ -87,7 +83,7 @@ def nhan_ma(camera):
 
 
 def lay_anh():
-    """Đọc ảnh PNG gần nhất, độc lập với kết quả giải mã."""
+    """3. Lấy ảnh PNG gần nhất qua HTTP. Nếu thiếu ảnh, vẫn đọc được mã."""
     web = http.client.HTTPConnection(IP_CAMERA, 80, timeout=3)
     try:
         web.request("GET", f"/api/v1/image?format=png&cb={time.time_ns()}")
@@ -124,7 +120,7 @@ def cap_nhat(kq):
 
 
 def theo_doi():
-    """Khi PLC kích chụp, chỉ nghe đầu đọc và tải ảnh WebLink."""
+    """Khi PLC kích MB22030, chỉ nghe đầu đọc và tải ảnh WebLink."""
     global dang_nghe, anh_truoc
     kenh = None
     while True:
@@ -181,10 +177,7 @@ class GiaoDien(BaseHTTPRequestHandler):
         if self.headers.get("Host") != DIA_CHI_WEB:
             return self.send_error(403)
         if self.path == "/":
-            trang = (THU_MUC / "index.html").read_text(encoding="utf-8")
-            if IP_CAMERA:
-                trang = trang.replace('data-camera=""', f'data-camera="{IP_CAMERA}"', 1)
-            self.gui(trang.encode(), "text/html; charset=utf-8")
+            self.gui((THU_MUC / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif self.path.startswith("/theo-doi?luot="):
             kq = moi_nhat
             if self.path == f"/theo-doi?luot={kq['luot']}":
@@ -196,9 +189,6 @@ class GiaoDien(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if not IP_CAMERA:
-            return self.send_error(409)
-
         # Chỉ nhận lệnh từ trang GP4 Vision do máy này mở.
         if (self.path != "/chup" or self.headers.get("Host") != DIA_CHI_WEB
                 or self.headers.get("Origin") != "http://" + DIA_CHI_WEB
@@ -221,10 +211,7 @@ if __name__ == "__main__":
     with web:
         url = f"http://{DIA_CHI_WEB}/"
         print("GP4 Vision:", url, "| Ctrl+C de dung.", flush=True)
-        if IP_CAMERA:
-            threading.Thread(target=theo_doi, daemon=True).start()
-        else:
-            print("Demo mode. No camera connection.")
+        threading.Thread(target=theo_doi, daemon=True).start()
         webbrowser.open(url)
         try:
             web.serve_forever()

@@ -1,14 +1,15 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not defined GP4_CAMERA_IP (
-    start "" "index.html"
-    exit /b
-)
 py -3 -V >nul 2>&1
-if errorlevel 1 (
-    python app.py
+if not errorlevel 1 (
+  py -3 app.py
+) else if exist "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" (
+  "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" app.py
 ) else (
-    py -3 app.py
+  python app.py
 )
-if errorlevel 1 pause
+if errorlevel 1 (
+  echo Kiem tra thong bao phia tren. Can Python 3.9 tro len.
+  pause
+)

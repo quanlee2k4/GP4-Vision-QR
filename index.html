@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-camera="">
+<body>
 <!-- Biểu tượng dùng trong giao diện -->
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
   <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M2 12h20M8 8h8m-8 8h8"/></symbol>
@@ -20,13 +20,12 @@
 <header><div class="wrap bar">
   <div class="brand"><span><svg><use href="#scan"/></svg></span>GP4 Vision</div>
   <span class="device">OMRON V430-F</span>
-  <span class="demo" id="demo">Mô phỏng</span>
-  <a id="webLink" hidden target="_blank" rel="noopener noreferrer">Mở WebLink <svg><use href="#link"/></svg></a>
+  <a href="http://192.168.1.36/WebLink/" target="_blank" rel="noopener noreferrer">Mở WebLink <svg><use href="#link"/></svg></a>
 </div></header>
 <main class="wrap">
   <div class="heading">
     <h1>Nhận dạng khuôn</h1>
-    <div id="cheDo">Đọc mã QR</div>
+    <div class="motto" lang="en">ONE LOVE.<br>ONE FUTURE.</div>
   </div>
   <div class="panels">
     <!-- Cột trái hiển thị ảnh -->
@@ -41,7 +40,7 @@
         <div id="trong">
           <svg><use href="#camera"/></svg>
           <strong id="nhanAnh">Chờ ảnh từ camera</strong>
-          <p id="goiY">Chờ tín hiệu PLC hoặc bấm “Chụp và đọc QR”.</p>
+          <p id="goiY">Chờ MB22030 hoặc bấm “Chụp và đọc QR”.</p>
         </div>
       </div>
     </section>
@@ -55,38 +54,27 @@
       <dl>
         <div><dt>Mã nhận được</dt><dd id="ma">—</dd></div>
         <div><dt>ASCII (HEX)</dt><dd id="hex">—</dd></div>
-        <div><dt id="nhanNguon">Nguồn</dt><dd id="diaChi">Dữ liệu mẫu</dd></div>
+        <div><dt>Địa chỉ TCP</dt><dd>192.168.1.36:10001</dd></div>
       </dl>
       <div class="bottom">
-        <label id="nhanMau" hidden for="mau">Tình huống mô phỏng</label>
-        <select id="mau" hidden>
-          <option value="1">Mã 1 · Khuôn 1</option>
-          <option value="2">Mã 2 · Khuôn 2</option>
-          <option value="3">Mã 3 · Ngoài danh sách</option>
-          <option value="">Không đọc được mã</option>
-        </select>
         <button id="chup"><svg><use href="#camera"/></svg><span id="nut">Chụp và đọc QR</span></button>
       </div>
     </section>
   </div>
 
-  <footer><svg aria-hidden="true"><use href="#camera"/></svg><span id="ghiChu">Ảnh và mã QR do camera Omron V430-F cung cấp.</span></footer>
+  <footer><svg aria-hidden="true"><use href="#camera"/></svg>Ảnh chụp khuôn và kết quả giải mã QR từ camera Omron V430-F.</footer>
 </main>
 
-
+<!-- Phần cần đọc khi tìm hiểu nút chụp -->
 <script>
-
+// Chỉ có một nút điều khiển. Mở trang không tự chụp.
 const tim = id => document.getElementById(id);
 const nutChup = tim('chup');
-const cameraIP = document.body.dataset.camera;
-const moPhong = !cameraIP;
-if (!moPhong) {
-  tim('demo').hidden = true;
-  tim('webLink').hidden = false;
-  tim('webLink').href = 'http://' + cameraIP + '/WebLink/';
-  tim('nhanNguon').textContent = 'Kết nối';
-  tim('diaChi').textContent = 'Camera TCP';
-  nutChup.onclick = chup;
+nutChup.onclick = chup;
+
+if (location.protocol === 'file:') {
+  nutChup.disabled = true;
+  tim('goiY').textContent = 'Mở Mo_GP4.cmd để kết nối với camera.';
 }
 
 async function chup() {
@@ -164,31 +152,7 @@ async function theoDoi() {
     setTimeout(theoDoi, 400);
   }
 }
-// Ảnh minh họa được tạo sẵn. Chế độ này không gửi yêu cầu đến thiết bị.
-if (moPhong) {
-  const anhMau = {
-    "1": "iVBORw0KGgoAAAANSUhEUgAAASIAAAEiAQAAAAB1xeIbAAABfklEQVR4nO2ZQW6DMBBF/9RIWZob5Cj21Xoz+yi5gb2sZPS7wE5IW6nZACaMF4hMnsSX9TX8MUL8v+LHCxCglFJKKaVU75TUNUBknATIreJ31XUKypEkEwDAUDwMSZLP1Pa6TkHlu8ezCAMAERn213UmikyG4jd8olJtibdfsukTz0u1tmIJIAOMYjjf7arrDBSWr1QYwiVDuNQqjiRDr+qPTc2+f3ic8VrAZ9f3q/7YVPW9Y1nWgmU1v/p+fSpfyGAL5njpMQniVfP9qtTsezK1Vg9bAMfSzK++X41qe89S7wJMdbtrf+ner0rF8THITjXfRxkgfl9db03VfO9STTYCmCKAKUAe25TVq/pjU7/yPeyy+2jPWZ96nGO624VAHgCXAPH76joFdT/HjGO9zD/31vXO1PCz4AIg8wvXljbe9qr+vSh+jnXbEcdJv1ttQVmSAQDcrbb6RdLvXv0xqT9yDttwm9rkpTlnFerXOWa7cFnuVb1SSimllFKvUt/nvdmC5dWWKAAAAABJRU5ErkJggg==",
-    "2": "iVBORw0KGgoAAAANSUhEUgAAASIAAAEiAQAAAAB1xeIbAAABdElEQVR4nO2YQWrDMBBF39SGLFXoAXIU62alN3NuZC0DCr8LWYlTAu2ijpJ4tBhs8cCf0Zc8GhO/j8PbHyBwyimnnHLq0SmbRw8kM0h1JjbVtQlqkCRNYJFOQCdJ0jV1f12boNLscX3tj+Vp3gaNdTnl1BpU/+PdYCdb84tO1VFzHwQkEOmjzCwvXY+q/iWog5mZvYPFMnEqZU5rXS9NFd9fPC442rwNWuraDmUx9SVA6tEIWOTkvl+TYi7jQwaCpDFI0tSVcr9U+eOjqn9uas6upq6eMkFi0DJ47tehlr4flGEolnffr09V39eeQlmKYeo0r4LnfjXq6m4VhAHosD9aCa10bYe69DElZaBWPBab6nptqh4y9YerEahlT/bz/h5U7WNaDBmNqUdj2sliY11bojSm3flfe7J5G7TXtQXKPpWxGDIWg9z3a1K3+ph5GRrp2hB16WPaPmMRFuHh1T8pdaOPCYJ8Dm10OeWUU0459b/UN9DJ4smIxNxlAAAAAElFTkSuQmCC",
-    "3": "iVBORw0KGgoAAAANSUhEUgAAASIAAAEiAQAAAAB1xeIbAAABe0lEQVR4nO2ZS26EMBBEq2OkLM0NchRztdwMjpIbwN6osmibz4yimUXMt72wsPUkSk2p7W6EeD26jzcgwCijjDLKqKNTkkYFaQYRnUREpNlV1y2oQJLsAXRfEQAcSZJrantdt6CGyeMA2AIQkWp/XVemqoc1MTxu/fMbjfqLEqkBaTZ8432pbHJPAAPArnFRn3bVdQcKyyMVjgi9I0KfdwJJtkdVf25KfT97nF3twLXrj6v+3FTyfWBM68AItp7J/Ob7ctSUcxw14vAReSIt9sUpLavCjwjboQJCny75O+u6NqW+ZwvHXNy6lOt1ab4vRi3yvRp9zvxTY8FiX4YC10OzvIa9h521JSm9Y0pauQhgrDTpaJW1k64bUXMfE8MngXzgSrOvrltQUx8z9AC6et3UObr6c1LPTUsfIcAogI+5vD2q+mtR/K5T2NHVo/232oLyZCqmFrWVs/9WJamnPqZOPqYPYPf7ctRTHzNPXG4fVb1RRhlllFHvUr+VeeQcAEkRNQAAAABJRU5ErkJggg=="
-};
-  const mau = tim('mau');
-  mau.hidden = tim('nhanMau').hidden = false;
-  nutChup.hidden = true;
-  tim('ghiChu').textContent = 'Mô phỏng kết quả camera. Chọn tình huống để xem giao diện khi mã hợp lệ, sai hoặc không đọc được.';
-  tim('anh').alt = 'Mã QR minh họa';
-  function xemMau() {
-    const ma = mau.value;
-    const hopLe = ma === '1' || ma === '2';
-    hienMa(hopLe ? ma : '', ma ? 'Mã ngoài danh sách' : 'Không đọc được mã');
-    hienAnh(anhMau[ma] || '', 'Không có ảnh hợp lệ');
-    tim('nguon').textContent = 'Ảnh QR mẫu';
-    if (!ma) tim('goiY').textContent = 'Thử chọn một mã khác.';
-  }
-  mau.onchange = xemMau;
-  xemMau();
-} else {
-  theoDoi();
-}
+if (location.protocol === 'http:') theoDoi();
 </script>
 </body>
 </html>

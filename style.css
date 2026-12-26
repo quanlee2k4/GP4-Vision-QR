@@ -67,6 +67,13 @@ a:hover { text-decoration: underline; }
 a svg { width: 17px; }
 .heading, .row, .viewbar, dl div { justify-content: space-between; }
 .heading { margin: clamp(18px,4vh,44px) 0 23px; }
+.motto {
+  color: #b62040;
+  font: 700 18px/1.13 Georgia,"Times New Roman",serif;
+  text-align: center;
+  letter-spacing: .25px;
+  white-space: nowrap;
+}
 h1 { font-size: clamp(24px,2.5vw,34px); letter-spacing: -.9px; line-height: 1.25; }
 
 /* Bố cục hai cột và khung ảnh */
@@ -212,7 +219,8 @@ footer svg { width: 17px; height: 17px; }
   .brand { font-size: 18px; }
   .brand span { width: 34px; height: 34px; }
   .heading { margin: 19px 0 14px; gap: 8px; }
-    .panels { grid-template-columns: 1fr; gap: 14px; }
+  .motto { font-size: 14px; }
+  .panels { grid-template-columns: 1fr; gap: 14px; }
   .view { height: clamp(330px,46vh,445px); }
   .viewbar { left: 14px; right: 14px; top: 12px; }
   #nguon { font-size: 12px; }
@@ -227,18 +235,6 @@ footer svg { width: 17px; height: 17px; }
 /* Điều chỉnh theo kích thước màn hình */
 @media(max-width:530px) {
   h1 { font-size: clamp(18px,5.8vw,25px); }
-    dl div, dd { font-size: 14px; }
-}
-
-.demo, #cheDo { font-size: 14px; font-weight: 600; color: var(--muted); }
-.demo { margin-left: auto; color: #146358; background: #e2f7ef; border-radius: 20px; padding: 7px 14px; }
-#nhanMau { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
-#mau { font: inherit; font-size: 16px; width: 100%; border: 1px solid #b9cade; padding: 11px; border-radius: 9px; color: #19314b; background: white; }
-body[data-camera=""] #khung { aspect-ratio: 1; height: auto; width: min(68%, 295px); max-height: 100%; }
-body[data-camera=""] #khung img { image-rendering: pixelated; }
-@media (max-width: 530px) {
-  #cheDo { display: none; }
-  #nhan { font-size: 12px; }
-  .readout { min-width: 0; }
-  #ketQua strong { font-size: 20px; }
+  .motto { font-size: clamp(11px,3.35vw,15px); }
+  dl div, dd { font-size: 14px; }
 }

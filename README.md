@@ -1,30 +1,20 @@
-# GP4 Vision · Đọc mã QR trên khuôn
+# GP4 Vision · Theo dõi mã QR trên khuôn
 
-Giao diện theo dõi hai loại khuôn trong đồ án robot Yaskawa GP4. Camera Omron V430-F giải mã QR. Python nhận chuỗi kết quả qua TCP, tải ảnh qua HTTP rồi gửi cả hai về trình duyệt.
+Phần giao diện giám sát trong đồ án robot Yaskawa GP4. Đầu đọc Omron V430-F giải mã QR. Chương trình Python nhận mã qua TCP và lấy ảnh gần nhất qua HTTP để hiển thị trên trình duyệt. Phần điều khiển chuyển động của robot nằm ngoài kho này.
 
-![Ảnh chụp giao diện mô phỏng khi nhận mã 1](demo.png)
+## Cách hoạt động
 
-## Xem thử khi không có camera
+- **Theo dõi tự động** — Khi PLC kích đầu đọc, ứng dụng nhận kết quả qua cổng TCP 10002. Mở giao diện không tự gửi lệnh chụp.
+- **Chụp thủ công** — Nút **Chụp và đọc QR** gửi yêu cầu đến camera qua cổng TCP 10001.
+- **Hiển thị kết quả** — Mã `1` và `2` tương ứng với hai loại khuôn. Giao diện phân biệt trường hợp không đọc được mã và mã nằm ngoài danh sách.
 
-Mở [index.html](index.html) sau khi tải thư mục về máy. Trên Windows cũng có thể mở [Mo_GP4.cmd](Mo_GP4.cmd). Khi chưa cấu hình địa chỉ camera, ứng dụng chạy ở chế độ mô phỏng.
+Có lúc camera trả mã trước khi ảnh mới xuất hiện. Chương trình so sánh dữ liệu ảnh giữa hai lần nhận và thử tải lại ảnh mà không phát thêm lệnh chụp. Hai ảnh giống hệt nhau có thể khiến chương trình chưa xác nhận được ảnh mới.
 
-Dùng danh sách **Tình huống mô phỏng** để chuyển giữa bốn trường hợp.
+## Chạy trên máy tính
 
-| Dữ liệu mẫu | Kết quả hiển thị |
-|---|---|
-| Mã 1 | Khuôn 1, ký tự ASCII `0x31` |
-| Mã 2 | Khuôn 2, ký tự ASCII `0x32` |
-| Mã 3 | Mã ngoài danh sách |
-| Không đọc được | Xóa kết quả cũ và báo không đọc được mã |
+1. Cài Python 3.9 trở lên. Chương trình chỉ dùng thư viện chuẩn.
+2. Kiểm tra địa chỉ camera trong [app.py](app.py) cùng địa chỉ TCP và liên kết WebLink trong [index.html](index.html). Chỉ kết nối thiết bị bạn có quyền sử dụng.
+3. Trên Windows, chạy [Mo_GP4.cmd](Mo_GP4.cmd) hoặc mở terminal tại thư mục dự án và chạy `python app.py`.
+4. Trình duyệt mở tại `http://127.0.0.1:8080/`. Nhấn `Ctrl+C` trong terminal để dừng chương trình.
 
-Ảnh QR và kết quả trong demo được chuẩn bị sẵn. Demo chạy ngay trong trình duyệt và không gửi lệnh đến thiết bị.
-
-## Phần kết nối camera
-
-[app.py](app.py) dùng thư viện chuẩn Python. Trong chế độ thiết bị, mở trang chỉ theo dõi kết quả. Khi người dùng bấm nút chụp, chương trình gửi một yêu cầu chụp tới camera. Nếu ảnh chưa đổi, chương trình thử tải lại ảnh và tránh dùng lại ảnh cũ.
-
-Một trường hợp cần chú ý là camera trả về mã trước khi ảnh mới xuất hiện. Chương trình so sánh nội dung ảnh trước và sau lượt đọc. Hai ảnh giống hệt nhau có thể khiến giao diện báo chưa có ảnh mới. Đây là giới hạn của cách so sánh theo dữ liệu ảnh.
-
-Địa chỉ camera được đọc từ biến môi trường cục bộ `GP4_CAMERA_IP`. Chỉ đặt biến này khi dùng thiết bị tương thích đã được phép sử dụng. Chạy `python app.py` để mở giao diện cục bộ. Trước lần chạy demo, bỏ biến này hoặc mở thẳng `index.html`.
-
-Phạm vi kho mã là giao diện và chương trình nhận dữ liệu. Chương trình PLC và quỹ đạo chuyển động của robot nằm ngoài phạm vi này.
+Bạn có thể mở trực tiếp [index.html](index.html) sau khi tải về để xem bố cục giao diện. Khi mở theo cách này, nút chụp bị vô hiệu hóa. Để xem kết quả thực tế cần có máy chủ Python và đầu đọc đã cấu hình.
